@@ -1,0 +1,6 @@
+google-genai
+pandas
+rich
+python-dotenv
+flask
+flask-cors
