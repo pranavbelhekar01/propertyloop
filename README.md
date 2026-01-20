@@ -55,6 +55,9 @@ To reduce LLM latency and cost, the system employs a hybrid query pipeline:
 - **Zero-Build**: The frontend is raw HTML/CSS/JS. No Webpack/Vite overhead.
 - **Regex Optimization**: Markdown parsing is handled client-side via optimized Regex, reducing server load and ensuring secure HTML rendering.
 
+### 4. API Reliability (Robustness)
+- **Exponential Backoff**: Implemented smart retry logic for Gemini API calls to gracefully handle `503 Service Unavailable` or "Model Overloaded" errors, ensuring user experience isn't interrupted by transient API issues.
+
 ---
 
 ## Workflows

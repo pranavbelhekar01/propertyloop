@@ -5,6 +5,7 @@ Implements ReAct-style reasoning with function calling for robust conversations.
 
 import re
 import json
+import time
 from google import genai
 from google.genai import types
 import pandas as pd
@@ -95,6 +96,32 @@ You can call multiple tools if needed. After each tool call, I will provide the 
 - Be robotic or overly formal
 - Ignore the conversation context
 """
+
+    def _generate_content_with_retry(self, model: str, contents: str, config: types.GenerateContentConfig, retries: int = 3):
+        """Generate content with retry logic for 503 errors."""
+        base_delay = 2
+        last_error = None
+        
+        for attempt in range(retries):
+            try:
+                return self.client.models.generate_content(
+                    model=model,
+                    contents=contents,
+                    config=config
+                )
+            except Exception as e:
+                last_error = e
+                error_str = str(e)
+                # Check for 503 or "overloaded"
+                if "503" in error_str or "overloaded" in error_str.lower():
+                    if attempt < retries - 1:
+                        sleep_time = base_delay * (2 ** attempt)
+                        print(f"Model overloaded (Attempt {attempt+1}/{retries}). Retrying in {sleep_time}s...")
+                        time.sleep(sleep_time)
+                        continue
+                # If not transient or retries exhausted, re-raise
+                raise e
+        return None
 
     def _extract_tool_calls(self, text: str) -> List[Dict[str, Any]]:
         """Extract tool calls from the agent's response."""
@@ -204,7 +231,7 @@ If you need to call a tool, use the <tool_call> format. If you can answer direct
 
         try:
             # First LLM call: Reasoning and tool selection
-            reasoning_response = self.client.models.generate_content(
+            reasoning_response = self._generate_content_with_retry(
                 model=config.MODEL_NAME,
                 contents=reasoning_prompt,
                 config=types.GenerateContentConfig(
@@ -291,7 +318,7 @@ If you need to call a tool, use the <tool_call> format. If you can answer direct
 Now provide a natural, helpful response based on the tool results. Be conversational and format numbers nicely."""
 
         try:
-            response = self.client.models.generate_content(
+            response = self._generate_content_with_retry(
                 model=config.MODEL_NAME,
                 contents=response_prompt,
                 config=types.GenerateContentConfig(
