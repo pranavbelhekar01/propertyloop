@@ -60,20 +60,7 @@ To reduce LLM latency and cost, the system employs a hybrid query pipeline:
 ## Workflows
 
 ### System Workflow
-```mermaid
-graph TD
-    A[User Input] --> B{Simple Query?}
-    B -- Yes --> C[Heuristic Response]
-    B -- No --> D[Agentic Orchestrator]
-    D --> E[Context Resolution]
-    E --> F[LLM Reasoning]
-    F --> G{Tool Needed?}
-    G -- Yes --> H[Execute Python Tool]
-    H --> F
-    G -- No --> I[Generate Final Response]
-    I --> J[User]
-    C --> J
-```
+<img width="867" height="895" alt="image" src="https://github.com/user-attachments/assets/2c0028c5-67a4-4964-9739-2bddc6ea40b3" />
 
 ### Data Loading Workflow
 1. **Startup**: `data_loader.py` reads CSVs (`holdings.csv`, `trades.csv`) once.
